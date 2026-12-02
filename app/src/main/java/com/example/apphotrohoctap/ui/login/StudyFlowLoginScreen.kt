@@ -442,10 +442,10 @@ private fun RememberAndForgot(
                 modifier = Modifier
                     .size(20.dp)
                     .clip(RoundedCornerShape(6.dp))
-                    .background(if (checked) BrandBlue else Color.Transparent),
+                    .background(if (checked) BrandBlue else Color(0xFFF3F2F9)), // Background khi unchecked
                 contentAlignment = Alignment.Center
             ) {
-                if (checked) FigmaIcon("check.svg", Modifier.width(10.442.dp).height(7.963.dp), "")
+                if (checked) Text("✓", fontSize = 12.sp, color = Color.White, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.width(8.dp))
             Text("Ghi nhớ đăng nhập", fontSize = 14.sp, color = SecondaryInk)
