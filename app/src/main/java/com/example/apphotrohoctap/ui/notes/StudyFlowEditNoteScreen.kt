@@ -300,12 +300,12 @@ private fun EditorTopBar(onBack: () -> Unit, onSave: () -> Unit, onDelete: () ->
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Surface(
                 onClick = onDelete,
-                modifier = Modifier.size(36.dp),
                 color = Color(0xFFFFDAD6),
                 shape = CircleShape
             ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Text("🗑", fontSize = 14.sp)
+                Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("🗑", fontSize = 11.sp)
+                    Text("Xóa", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFFBA1A1A))
                 }
             }
             Surface(onClick = onSave, color = EditNoteBrand, shape = CircleShape) {
