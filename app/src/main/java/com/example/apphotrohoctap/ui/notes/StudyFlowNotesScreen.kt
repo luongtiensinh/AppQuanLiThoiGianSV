@@ -306,7 +306,7 @@ private fun StudyTipCard() {
         Surface(color = NotesBright, shape = RoundedCornerShape(12.dp)) { Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) { Text("✦", fontSize = 20.sp, color = Color.White) } }
         Column(Modifier.weight(1f)) {
             Text("Mẹo ôn tập hiệu quả", fontSize = 11.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold, color = NotesInk)
-            Text("Xem lại các ghi chú sau 24h giúp tăng 70% khả năng ghi nhớ dài hạn.", fontSize = 10.sp, lineHeight = 14.sp, color = NotesMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("Xem lại các ghi chú sau 24h giúp tăng 70% khả năng ghi nhớ dài hạn.", fontSize = 10.sp, lineHeight = 14.sp, color = NotesMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }
