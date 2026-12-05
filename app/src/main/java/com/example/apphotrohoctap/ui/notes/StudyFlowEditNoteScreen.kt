@@ -2,13 +2,12 @@ package com.example.apphotrohoctap.ui.notes
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Surface
@@ -16,17 +15,18 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.*
-import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.apphotrohoctap.data.NoteEntity
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.apphotrohoctap.data.NoteEntity
 import androidx.compose.ui.unit.sp
 
 private val EditNoteBackground = Color(0xFFFCF8FF)
@@ -34,7 +34,19 @@ private val EditNoteInk = Color(0xFF1A1A2A)
 private val EditNoteText = Color(0xFF464555)
 private val EditNoteMuted = Color(0xFF767586)
 private val EditNoteBrand = Color(0xFF4143D5)
+private val EditNoteBright = Color(0xFF5B5FEF)
 private val EditNotePale = Color(0xFFEFECFF)
+
+private data class NoteLabelColor(val name: String, val color: Color)
+
+private val noteLabelColors = listOf(
+    NoteLabelColor("Màu chàm", Color(0xFF5B5FEF)),
+    NoteLabelColor("Màu xanh dương", Color(0xFF3B82F6)),
+    NoteLabelColor("Màu lục ngọc", Color(0xFF10B981)),
+    NoteLabelColor("Màu hổ phách", Color(0xFFF59E0B)),
+    NoteLabelColor("Màu hồng hoa hồng", Color(0xFFF43F5E)),
+    NoteLabelColor("Màu tím biếc", Color(0xFF8B5CF6))
+)
 
 @Composable
 fun StudyFlowEditNoteScreen(noteId: Long, onBack: () -> Unit = {}) {
@@ -46,185 +58,207 @@ fun StudyFlowEditNoteScreen(noteId: Long, onBack: () -> Unit = {}) {
 
     var title by remember(currentNote) { mutableStateOf(currentNote?.title ?: "") }
     var body by remember(currentNote) { mutableStateOf(currentNote?.content ?: "") }
-    var menuExpanded by remember { mutableStateOf(false) }
-    var showDeleteDialog by remember { mutableStateOf(false) }
+    var selectedCourse by remember(currentNote) { mutableStateOf(currentNote?.courseName ?: "") }
     
-    var selectedTool by remember { mutableStateOf("B") }
+    val initialColorIndex = remember(currentNote) {
+        val colorKey = currentNote?.colorKey ?: ""
+        noteLabelColors.indexOfFirst { item ->
+            val hex = String.format("#%06X", (0xFFFFFF and item.color.toArgb()))
+            hex.equals(colorKey, ignoreCase = true)
+        }.takeIf { it >= 0 } ?: 0
+    }
+    var selectedLabelColor by remember(currentNote) { mutableIntStateOf(initialColorIndex) }
+    var courseMenuExpanded by remember { mutableStateOf(false) }
+    var showDeleteDialog by remember { mutableStateOf(false) }
+
     BackHandler(onBack = onBack)
 
-    // Quay lại nếu không tìm thấy note
     if (currentNote == null) {
         return
     }
 
     var isSaving by remember { mutableStateOf(false) }
 
-    Box(Modifier.fillMaxSize().background(EditNoteBackground)) {
-        Column(Modifier.fillMaxSize()) {
-            EditNoteAppHeader(onBack)
-            Row(
-                Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("Chỉnh sửa ghi chú", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = EditNoteInk)
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Box(Modifier.size(6.dp).background(Color(0xFF10B981), CircleShape))
-                        Text("Tự động đồng bộ", fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = EditNoteText)
+    Column(Modifier.fillMaxSize().background(EditNoteBackground).imePadding()) {
+        EditorTopBar(
+            onBack = onBack, 
+            onSave = onSaveBlock@{
+                if (isSaving) return@onSaveBlock
+                isSaving = true
+                
+                if (title.isBlank()) {
+                    android.widget.Toast.makeText(context, "Vui lòng nhập tiêu đề ghi chú", android.widget.Toast.LENGTH_SHORT).show()
+                    isSaving = false
+                    return@onSaveBlock
+                }
+                
+                val argb = noteLabelColors[selectedLabelColor].color.toArgb()
+                val hexColor = String.format("#%06X", (0xFFFFFF and argb))
+                
+                val updatedNote = currentNote.copy(
+                    title = title.trim(),
+                    content = body.trim(),
+                    courseName = selectedCourse.trim(),
+                    colorKey = hexColor,
+                    updatedAt = System.currentTimeMillis()
+                )
+                viewModel.updateNote(updatedNote) { success ->
+                    isSaving = false
+                    if (success) {
+                        android.widget.Toast.makeText(context, "Đã lưu thay đổi", android.widget.Toast.LENGTH_SHORT).show()
+                        onBack()
+                    } else {
+                        android.widget.Toast.makeText(context, "Lỗi lưu dữ liệu. Vui lòng thử lại.", android.widget.Toast.LENGTH_SHORT).show()
                     }
                 }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Surface(onClick = {
-                        if (isSaving) return@Surface
-                        isSaving = true
-                        viewModel.updateNote(currentNote.copy(title = title, content = body, updatedAt = System.currentTimeMillis())) { success ->
-                            isSaving = false
-                            if (success) {
-                                android.widget.Toast.makeText(context, "Đã lưu", android.widget.Toast.LENGTH_SHORT).show()
-                            } else {
-                                android.widget.Toast.makeText(context, "Lỗi lưu dữ liệu. Vui lòng thử lại.", android.widget.Toast.LENGTH_SHORT).show()
-                            }
+            },
+            onDelete = { showDeleteDialog = true }
+        )
+        Column(
+            modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
+                .padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            
+            // Guidance Banner cho Chỉnh sửa ghi chú
+            Surface(color = Color(0xFFE8E6FC), shape = RoundedCornerShape(20.dp), shadowElevation = 2.dp) {
+                Row(
+                    Modifier.fillMaxWidth().padding(16.dp),
+                    verticalAlignment = Alignment.Top,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Surface(color = EditNoteBrand, shape = RoundedCornerShape(12.dp)) {
+                        Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) { 
+                            Text("✏️", fontSize = 18.sp) 
                         }
-                    }, color = EditNoteBrand, shape = CircleShape) {
-                        Text("✓  Lưu", Modifier.padding(horizontal = 16.dp, vertical = 12.dp), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
                     }
-                    Box {
-                        Surface(onClick = { menuExpanded = true }, modifier = Modifier.size(44.dp), color = Color.Transparent, shape = CircleShape) {
-                            Box(contentAlignment = Alignment.Center) { Text("⋮", fontSize = 23.sp, color = EditNoteInk) }
-                        }
-                        DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
-                            DropdownMenuItem(text = { Text("Chia sẻ liên kết") }, onClick = { menuExpanded = false })
-                            DropdownMenuItem(text = { Text("Lịch sử phiên bản") }, onClick = { menuExpanded = false })
-                            DropdownMenuItem(text = { Text("Xóa ghi chú", color = Color(0xFFBA1A1A)) }, onClick = { menuExpanded = false; showDeleteDialog = true })
-                        }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Chỉnh sửa ghi chú", fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = EditNoteInk)
+                        Text(
+                            "Cập nhật nội dung, thay đổi màu sắc hoặc gắn nhãn môn học mới cho ghi chú của bạn.",
+                            modifier = Modifier.padding(top = 4.dp),
+                            fontSize = 12.sp,
+                            lineHeight = 18.sp,
+                            color = EditNoteText
+                        )
                     }
                 }
             }
 
-            Column(
-                Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp).padding(bottom = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                color = Color.White,
+                shadowElevation = 2.dp
             ) {
-                TextField(
-                    value = title,
-                    onValueChange = { title = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    textStyle = TextStyle(fontSize = 22.sp, lineHeight = 29.sp, fontWeight = FontWeight.Bold, color = EditNoteInk),
-                    colors = TextFieldDefaults.colors(
-                        focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
-                        focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
-                        cursorColor = EditNoteBrand
+                Column(Modifier.padding(16.dp)) {
+                    TextField(
+                        value = title,
+                        onValueChange = { title = it },
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+                        placeholder = { Text("Tiêu đề ghi chú", fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold, color = Color(0xFFA7A6B4)) },
+                        textStyle = TextStyle(fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold, color = EditNoteInk),
+                        colors = TextFieldDefaults.colors(
+                            focusedContainerColor = Color.Transparent,
+                            unfocusedContainerColor = Color.Transparent,
+                            focusedIndicatorColor = Color.Transparent,
+                            unfocusedIndicatorColor = Color.Transparent,
+                            cursorColor = EditNoteBrand
+                        )
                     )
-                )
 
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    val paleColor = try { Color(android.graphics.Color.parseColor(currentNote.colorKey)).copy(alpha = 0.15f) } catch(e: Exception) { EditNotePale }
-                    val fgColor = try { Color(android.graphics.Color.parseColor(currentNote.colorKey)) } catch(e: Exception) { EditNoteBrand }
-                    
                     val availableCourses by viewModel.availableCourses.collectAsState()
 
-                    var courseMenuExpanded by remember { mutableStateOf(false) }
-
-                    Box(modifier = Modifier.weight(1f)) {
-                        Surface(onClick = { courseMenuExpanded = true }, color = paleColor, shape = CircleShape) {
-                            Row(Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Text("▣", fontSize = 9.sp, fontWeight = FontWeight.SemiBold, color = fgColor)
-                                
-                                Box(modifier = Modifier.weight(1f)) {
-                                    androidx.compose.foundation.text.BasicTextField(
-                                        value = currentNote.courseName,
-                                        onValueChange = { viewModel.updateNote(currentNote.copy(courseName = it)) },
-                                        textStyle = TextStyle(fontSize = 9.sp, fontWeight = FontWeight.SemiBold, color = fgColor),
-                                        singleLine = true,
-                                        cursorBrush = androidx.compose.ui.graphics.SolidColor(fgColor),
-                                        modifier = Modifier.fillMaxWidth(),
-                                        decorationBox = { innerTextField ->
-                                            Box(contentAlignment = Alignment.CenterStart) {
-                                                if (currentNote.courseName.isBlank()) {
-                                                    Text("Chọn / Nhập môn học", fontSize = 9.sp, fontWeight = FontWeight.SemiBold, color = fgColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Box(modifier = Modifier.weight(1f)) {
+                            Surface(onClick = { courseMenuExpanded = true }, color = EditNotePale, shape = CircleShape) {
+                                Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Text("▤", fontSize = 11.sp, color = EditNoteBrand)
+                                    
+                                    Box(modifier = Modifier.weight(1f)) {
+                                        androidx.compose.foundation.text.BasicTextField(
+                                            value = selectedCourse,
+                                            onValueChange = { selectedCourse = it },
+                                            textStyle = TextStyle(fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = EditNoteBrand),
+                                            singleLine = true,
+                                            cursorBrush = androidx.compose.ui.graphics.SolidColor(EditNoteBrand),
+                                            modifier = Modifier.fillMaxWidth(),
+                                            decorationBox = { innerTextField ->
+                                                Box(contentAlignment = Alignment.CenterStart) {
+                                                    if (selectedCourse.isBlank()) {
+                                                        Text("Chọn / Nhập môn học", fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = EditNoteBrand, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                                    }
+                                                    innerTextField()
                                                 }
-                                                innerTextField()
                                             }
-                                        }
-                                    )
+                                        )
+                                    }
+                                    
+                                    Text("⌄", fontSize = 10.sp, color = EditNoteBrand)
                                 }
-                                
-                                Text("⌄", fontSize = 9.sp, color = fgColor)
                             }
-                        }
-                        DropdownMenu(
-                            expanded = courseMenuExpanded, 
-                            onDismissRequest = { courseMenuExpanded = false },
-                            modifier = Modifier.background(Color.White)
-                        ) {
-                            if (availableCourses.isEmpty()) {
-                                DropdownMenuItem(
-                                    text = { Text("Chưa có môn học trong lịch", fontSize = 12.sp, color = EditNoteMuted) },
-                                    onClick = { },
-                                    enabled = false
-                                )
-                            } else {
-                                availableCourses.forEach { course ->
+                            DropdownMenu(
+                                expanded = courseMenuExpanded, 
+                                onDismissRequest = { courseMenuExpanded = false },
+                                modifier = Modifier.background(Color.White)
+                            ) {
+                                if (availableCourses.isEmpty()) {
                                     DropdownMenuItem(
-                                        text = { Text(course, fontSize = 12.sp, color = EditNoteInk) }, 
-                                        onClick = { 
-                                            viewModel.updateNote(currentNote.copy(courseName = course))
-                                            courseMenuExpanded = false 
-                                        }
+                                        text = { Text("Chưa có môn học trong lịch", fontSize = 12.sp, color = EditNoteMuted) },
+                                        onClick = { },
+                                        enabled = false
+                                    )
+                                } else {
+                                    availableCourses.forEach { course ->
+                                        DropdownMenuItem(
+                                            text = { Text(course, fontSize = 12.sp, color = EditNoteInk) }, 
+                                            onClick = { selectedCourse = course; courseMenuExpanded = false }
+                                        )
+                                    }
+                                    DropdownMenuItem(
+                                        text = { Text("Không chọn môn học", fontSize = 12.sp, color = Color.Gray, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic) }, 
+                                        onClick = { selectedCourse = ""; courseMenuExpanded = false }
                                     )
                                 }
                             }
                         }
                     }
-                    Spacer(Modifier.weight(1f))
-                    Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                        listOf(Color(0xFF5B5FEF), Color(0xFF3B82F6), Color(0xFF10B981), Color(0xFFF59E0B), Color(0xFFF43F5E), Color(0xFF8B5CF6)).forEach { color ->
-                            val hexColor = String.format("#%06X", (0xFFFFFF and color.toArgb()))
-                            val isSelected = currentNote.colorKey.equals(hexColor, ignoreCase = true)
-                            
-                            Surface(onClick = {
-                                viewModel.updateNote(currentNote.copy(colorKey = hexColor))
-                            }, modifier = Modifier.size(if (isSelected) 26.dp else 22.dp), color = color, shape = CircleShape) {
-                                if (isSelected) Box(contentAlignment = Alignment.Center) { Text("✓", fontSize = 11.sp, color = Color.White) }
-                            }
-                        }
-                    }
-                }
 
-                TextField(
-                    value = body,
-                    onValueChange = { body = it },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 360.dp),
-                    textStyle = TextStyle(fontSize = 16.sp, lineHeight = 26.sp, color = EditNoteText),
-                    colors = TextFieldDefaults.colors(
-                        focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
-                        focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
-                        cursorColor = EditNoteBrand
+                    LabelColorSelector(selectedLabelColor, onColorSelected = { selectedLabelColor = it })
+
+                    TextField(
+                        value = body,
+                        onValueChange = { body = it },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 360.dp).padding(top = 14.dp),
+                        placeholder = {
+                            Text(
+                                "Viết ghi chú của bạn ở đây... Bạn có thể lập dàn ý bài giảng, ghi chú ôn thi hoặc tổng hợp công thức môn học.",
+                                fontSize = 16.sp,
+                                lineHeight = 26.sp,
+                                color = EditNoteMuted
+                            )
+                        },
+                        textStyle = TextStyle(fontSize = 16.sp, lineHeight = 26.sp, color = EditNoteText),
+                        colors = TextFieldDefaults.colors(
+                            focusedContainerColor = Color.Transparent,
+                            unfocusedContainerColor = Color.Transparent,
+                            focusedIndicatorColor = Color.Transparent,
+                            unfocusedIndicatorColor = Color.Transparent,
+                            cursorColor = EditNoteBrand
+                        )
                     )
-                )
 
-                Row(Modifier.fillMaxWidth().padding(horizontal = 2.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                    val sdf = java.text.SimpleDateFormat("dd/MM/yyyy • HH:mm", java.util.Locale.getDefault())
-                    val dateStr = sdf.format(java.util.Date(currentNote.updatedAt))
-                    Text("◷  Chỉnh sửa lần cuối: $dateStr", fontSize = 9.sp, color = EditNoteMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    EditNoteChip("${body.length} ký tự", EditNotePale, EditNoteBrand)
-                }
-            }
-        }
-
-        Surface(Modifier.align(Alignment.BottomCenter), color = Color.White.copy(alpha = .96f), shadowElevation = 8.dp) {
-            Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                listOf("B", "I", "U", "☷", "☑", "‹›").forEach { tool ->
-                    Surface(onClick = { selectedTool = tool }, modifier = Modifier.size(40.dp), color = if (selectedTool == tool) EditNoteBrand else Color.Transparent, shape = RoundedCornerShape(10.dp)) {
-                        Box(contentAlignment = Alignment.Center) { Text(tool, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = if (selectedTool == tool) Color.White else EditNoteInk) }
+                    Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        val sdf = java.text.SimpleDateFormat("dd/MM/yyyy • HH:mm", java.util.Locale.getDefault())
+                        val dateStr = sdf.format(java.util.Date(currentNote.updatedAt))
+                        Text("◷  Chỉnh sửa lần cuối: $dateStr", modifier = Modifier.weight(1f), fontSize = 9.sp, color = EditNoteMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text("${body.length} ký tự", fontSize = 9.sp, color = EditNoteMuted)
                     }
                 }
             }
         }
     }
-    
+
     if (showDeleteDialog) {
         NoteDeleteConfirmationDialog(
             onDismiss = { showDeleteDialog = false },
@@ -238,29 +272,77 @@ fun StudyFlowEditNoteScreen(noteId: Long, onBack: () -> Unit = {}) {
 }
 
 @Composable
-private fun EditNoteAppHeader(onBack: () -> Unit) {
+private fun EditorTopBar(onBack: () -> Unit, onSave: () -> Unit, onDelete: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().statusBarsPadding().height(64.dp).padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Surface(onClick = onBack, modifier = Modifier.size(36.dp), color = Color.Transparent, shape = CircleShape) {
-                Box(contentAlignment = Alignment.Center) { Text("‹", fontSize = 28.sp, color = EditNoteInk) }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Surface(
+                onClick = onBack,
+                modifier = Modifier.size(36.dp),
+                color = Color.Transparent,
+                shape = CircleShape
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text("←", fontSize = 24.sp, color = EditNoteInk)
+                }
             }
-            Text("▣", fontSize = 20.sp, color = EditNoteBrand)
-            Text("Soạn Thảo Ghi Chú", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = EditNoteInk)
+            Spacer(modifier = Modifier.width(8.dp))
+            Surface(color = EditNotePale, shape = CircleShape) {
+                Row(Modifier.padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Box(Modifier.size(7.dp).clip(CircleShape).background(EditNoteBrand))
+                    Text("Chế độ chỉnh sửa", fontSize = 9.sp, fontWeight = FontWeight.Medium, color = EditNoteBrand)
+                }
+            }
         }
-        Surface(color = EditNotePale, shape = CircleShape) {
-            Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) { Text("N", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = EditNoteBrand) }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Surface(
+                onClick = onDelete,
+                modifier = Modifier.size(36.dp),
+                color = Color(0xFFFFDAD6),
+                shape = CircleShape
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text("🗑", fontSize = 14.sp)
+                }
+            }
+            Surface(onClick = onSave, color = EditNoteBrand, shape = CircleShape) {
+                Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text("✓", fontSize = 11.sp, color = Color.White)
+                    Text("Lưu", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun EditNoteChip(text: String, background: Color, foreground: Color) {
-    Surface(color = background, shape = CircleShape) {
-        Text(text, Modifier.padding(horizontal = 9.dp, vertical = 6.dp), fontSize = 9.sp, fontWeight = FontWeight.SemiBold, color = foreground, maxLines = 1)
+private fun LabelColorSelector(selectedIndex: Int, onColorSelected: (Int) -> Unit) {
+    Surface(color = Color.White, shape = RoundedCornerShape(12.dp), shadowElevation = 1.dp) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 5.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text("Màu nhãn:", fontSize = 9.sp, color = EditNoteText)
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                noteLabelColors.forEachIndexed { index, item ->
+                    val selected = index == selectedIndex
+                    Surface(
+                        onClick = { onColorSelected(index) },
+                        modifier = Modifier.size(24.dp),
+                        color = item.color,
+                        shape = CircleShape,
+                        border = if (selected) androidx.compose.foundation.BorderStroke(2.dp, Color.White) else null,
+                        shadowElevation = if (selected) 2.dp else 0.dp
+                    ) {
+                        Box(contentAlignment = Alignment.Center) { if (selected) Text("✓", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White) }
+                    }
+                }
+            }
+        }
     }
 }
 
