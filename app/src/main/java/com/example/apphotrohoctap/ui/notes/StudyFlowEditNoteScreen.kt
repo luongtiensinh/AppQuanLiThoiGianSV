@@ -37,15 +37,15 @@ private val EditNoteBrand = Color(0xFF4143D5)
 private val EditNoteBright = Color(0xFF5B5FEF)
 private val EditNotePale = Color(0xFFEFECFF)
 
-private data class NoteLabelColor(val name: String, val color: Color)
+private data class EditNoteLabelColor(val name: String, val color: Color)
 
-private val noteLabelColors = listOf(
-    NoteLabelColor("Màu chàm", Color(0xFF5B5FEF)),
-    NoteLabelColor("Màu xanh dương", Color(0xFF3B82F6)),
-    NoteLabelColor("Màu lục ngọc", Color(0xFF10B981)),
-    NoteLabelColor("Màu hổ phách", Color(0xFFF59E0B)),
-    NoteLabelColor("Màu hồng hoa hồng", Color(0xFFF43F5E)),
-    NoteLabelColor("Màu tím biếc", Color(0xFF8B5CF6))
+private val editNoteLabelColors = listOf(
+    EditNoteLabelColor("Màu chàm", Color(0xFF5B5FEF)),
+    EditNoteLabelColor("Màu xanh dương", Color(0xFF3B82F6)),
+    EditNoteLabelColor("Màu lục ngọc", Color(0xFF10B981)),
+    EditNoteLabelColor("Màu hổ phách", Color(0xFFF59E0B)),
+    EditNoteLabelColor("Màu hồng hoa hồng", Color(0xFFF43F5E)),
+    EditNoteLabelColor("Màu tím biếc", Color(0xFF8B5CF6))
 )
 
 @Composable
@@ -62,7 +62,7 @@ fun StudyFlowEditNoteScreen(noteId: Long, onBack: () -> Unit = {}) {
     
     val initialColorIndex = remember(currentNote) {
         val colorKey = currentNote?.colorKey ?: ""
-        noteLabelColors.indexOfFirst { item ->
+        editNoteLabelColors.indexOfFirst { item ->
             val hex = String.format("#%06X", (0xFFFFFF and item.color.toArgb()))
             hex.equals(colorKey, ignoreCase = true)
         }.takeIf { it >= 0 } ?: 0
@@ -92,7 +92,7 @@ fun StudyFlowEditNoteScreen(noteId: Long, onBack: () -> Unit = {}) {
                     return@onSaveBlock
                 }
                 
-                val argb = noteLabelColors[selectedLabelColor].color.toArgb()
+                val argb = editNoteLabelColors[selectedLabelColor].color.toArgb()
                 val hexColor = String.format("#%06X", (0xFFFFFF and argb))
                 
                 val updatedNote = currentNote.copy(
@@ -328,7 +328,7 @@ private fun LabelColorSelector(selectedIndex: Int, onColorSelected: (Int) -> Uni
         ) {
             Text("Màu nhãn:", fontSize = 9.sp, color = EditNoteText)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                noteLabelColors.forEachIndexed { index, item ->
+                editNoteLabelColors.forEachIndexed { index, item ->
                     val selected = index == selectedIndex
                     Surface(
                         onClick = { onColorSelected(index) },
