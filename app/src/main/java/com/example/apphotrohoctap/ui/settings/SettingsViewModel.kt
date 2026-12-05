@@ -97,10 +97,10 @@ internal class SettingsViewModel(application: Application) : AndroidViewModel(ap
                     val friendlyMessage = when {
                         errorMsg.contains("Lỗi kết nối mạng") || errorMsg.contains("network", ignoreCase = true) || errorMsg.contains("host", ignoreCase = true) -> 
                             "Lỗi kết nối mạng. Vui lòng kiểm tra lại Internet."
-                        errorMsg.contains("permission", ignoreCase = true) -> 
-                            "Phiên đăng nhập hết hạn hoặc bị từ chối quyền truy cập."
+                        errorMsg.contains("permission", ignoreCase = true) || errorMsg.contains("PERMISSION_DENIED", ignoreCase = true) -> 
+                            "Lỗi quyền truy cập Firebase Firestore. Hãy kiểm tra lại Security Rules trên Firebase Console."
                         errorMsg.contains("Chưa đăng nhập") -> errorMsg
-                        else -> errorMsg
+                        else -> "Lỗi đồng bộ: $errorMsg"
                     }
                     _syncState.value = SyncState.Error(friendlyMessage)
                 }
