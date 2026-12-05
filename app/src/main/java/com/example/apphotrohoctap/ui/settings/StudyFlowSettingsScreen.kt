@@ -57,7 +57,7 @@ fun StudyFlowSettingsScreen(
 
     val deadlineReminder by viewModel.isDeadlineReminderEnabled.collectAsState()
     val useAlarmSound by viewModel.useAlarmSound.collectAsState()
-    var classReminder by remember { mutableStateOf(true) }
+    val classReminder by viewModel.isClassReminderEnabled.collectAsState()
     var isLoggingOut by remember { mutableStateOf(false) }
     var showLogoutDialog by remember { mutableStateOf(false) }
     var logoutConfirmText by remember { mutableStateOf("") }
@@ -111,17 +111,17 @@ fun StudyFlowSettingsScreen(
                             Text(fullName, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, color = SettingsInk)
                             Text("✦", fontSize = 12.sp, color = SettingsBrand)
                         }
-                        Text("K66 - Khoa Công nghệ Thông tin", fontSize = 10.sp, lineHeight = 14.sp, color = SettingsText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+//                        Text("K66 - Khoa Công nghệ Thông tin", fontSize = 10.sp, lineHeight = 14.sp, color = SettingsText, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(email, fontSize = 10.sp, lineHeight = 14.sp, color = SettingsMuted)
                     }
-                    SettingsPill("Chỉnh sửa", SettingsPale, SettingsBrand)
+//                    SettingsPill("Chỉnh sửa", SettingsPale, SettingsBrand)
                 }
             }
 
             Spacer(Modifier.height(22.dp))
             SettingsSectionHeader("THÔNG BÁO", "Âm thanh & Rung")
             SettingsCard {
-                SettingsToggleRow("home_alarm.svg", "Nhắc nhở Deadline & Hạn chót", "Thông báo đẩy khi sắp đến hạn…", deadlineReminder) { checked ->
+                SettingsToggleRow("home_alarm.svg", "Nhắc nhở Deadline & Hạn chót", "Thông báo đẩy khi sắp đến hạn", deadlineReminder) { checked ->
                     if (checked) {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
@@ -139,7 +139,7 @@ fun StudyFlowSettingsScreen(
                     viewModel.toggleUseAlarmSound(checked)
                 }
                 SettingsDivider()
-                SettingsToggleRow("home_classroom.svg", "Nhắc nhở Buổi học", "Báo trước giờ vào lớp & số phòng…", classReminder) { classReminder = it }
+                SettingsToggleRow("home_classroom.svg", "Nhắc nhở Buổi học", "Báo trước giờ vào lớp & số phòng…", classReminder) { viewModel.toggleClassReminder(it) }
                 SettingsDivider()
                 SettingsNavigationRow("home_clock.svg", "Báo trước thời gian", "Áp dụng cho tất cả bài học", "Trước 60 phút")
             }
