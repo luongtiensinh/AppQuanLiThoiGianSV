@@ -21,9 +21,13 @@ internal class SettingsViewModel(application: Application) : AndroidViewModel(ap
     private val _useAlarmSound = MutableStateFlow(true)
     val useAlarmSound: StateFlow<Boolean> = _useAlarmSound.asStateFlow()
 
+    private val _isClassReminderEnabled = MutableStateFlow(true)
+    val isClassReminderEnabled: StateFlow<Boolean> = _isClassReminderEnabled.asStateFlow()
+
     init {
         _isDeadlineReminderEnabled.value = prefs.getBoolean("deadlineReminder", true)
         _useAlarmSound.value = prefs.getBoolean("useAlarmSound", true)
+        _isClassReminderEnabled.value = prefs.getBoolean("classReminder", true)
     }
 
     fun toggleDeadlineReminder(enabled: Boolean) {
@@ -40,6 +44,11 @@ internal class SettingsViewModel(application: Application) : AndroidViewModel(ap
     fun toggleUseAlarmSound(enabled: Boolean) {
         _useAlarmSound.value = enabled
         prefs.edit().putBoolean("useAlarmSound", enabled).apply()
+    }
+
+    fun toggleClassReminder(enabled: Boolean) {
+        _isClassReminderEnabled.value = enabled
+        prefs.edit().putBoolean("classReminder", enabled).apply()
     }
 
     fun triggerTestReminder(context: Context): Boolean {
