@@ -85,9 +85,20 @@ fun StudyFlowAddSubjectScreen(
             OutlinedTextField(
                 value = subjectName,
                 onValueChange = { subjectName = it },
-                label = { Text("Tên môn học") },
+                label = { Text("Tên môn học", color = Color(0xFF464555)) },
+                textStyle = androidx.compose.ui.text.TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium, color = Color(0xFF1A1A2A)),
                 modifier = Modifier.fillMaxWidth(),
-                singleLine = true
+                singleLine = true,
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = Color(0xFF1A1A2A),
+                    unfocusedTextColor = Color(0xFF1A1A2A),
+                    focusedBorderColor = Color(0xFF4143D5),
+                    unfocusedBorderColor = Color(0xFFC7C5D4),
+                    focusedLabelColor = Color(0xFF4143D5),
+                    unfocusedLabelColor = Color(0xFF464555),
+                    cursorColor = Color(0xFF4143D5)
+                ),
+                shape = RoundedCornerShape(12.dp)
             )
 
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -95,10 +106,21 @@ fun StudyFlowAddSubjectScreen(
                 OutlinedTextField(
                     value = creditsText,
                     onValueChange = { creditsText = it },
-                    label = { Text("Số tín chỉ") },
+                    label = { Text("Số tín chỉ", color = Color(0xFF464555)) },
+                    textStyle = androidx.compose.ui.text.TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium, color = Color(0xFF1A1A2A)),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.weight(1f),
-                    singleLine = true
+                    singleLine = true,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = Color(0xFF1A1A2A),
+                        unfocusedTextColor = Color(0xFF1A1A2A),
+                        focusedBorderColor = Color(0xFF4143D5),
+                        unfocusedBorderColor = Color(0xFFC7C5D4),
+                        focusedLabelColor = Color(0xFF4143D5),
+                        unfocusedLabelColor = Color(0xFF464555),
+                        cursorColor = Color(0xFF4143D5)
+                    ),
+                    shape = RoundedCornerShape(12.dp)
                 )
 
                 // Mục tiêu điểm
@@ -135,9 +157,20 @@ fun StudyFlowAddSubjectScreen(
                             newList[index] = comp.copy(name = newName)
                             components = newList
                         },
-                        label = { Text("Tên (VD: Giữa kỳ)") },
+                        label = { Text("Tên (VD: Giữa kỳ)", color = Color(0xFF464555)) },
+                        textStyle = androidx.compose.ui.text.TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium, color = Color(0xFF1A1A2A)),
                         modifier = Modifier.weight(2f),
-                        singleLine = true
+                        singleLine = true,
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = Color(0xFF1A1A2A),
+                            unfocusedTextColor = Color(0xFF1A1A2A),
+                            focusedBorderColor = Color(0xFF4143D5),
+                            unfocusedBorderColor = Color(0xFFC7C5D4),
+                            focusedLabelColor = Color(0xFF4143D5),
+                            unfocusedLabelColor = Color(0xFF464555),
+                            cursorColor = Color(0xFF4143D5)
+                        ),
+                        shape = RoundedCornerShape(12.dp)
                     )
                     OutlinedTextField(
                         value = comp.weight,
@@ -146,10 +179,21 @@ fun StudyFlowAddSubjectScreen(
                             newList[index] = comp.copy(weight = newWeight)
                             components = newList
                         },
-                        label = { Text("Trọng số (%)") },
+                        label = { Text("Trọng số (%)", color = Color(0xFF464555)) },
+                        textStyle = androidx.compose.ui.text.TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium, color = Color(0xFF1A1A2A)),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.weight(1f),
-                        singleLine = true
+                        singleLine = true,
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = Color(0xFF1A1A2A),
+                            unfocusedTextColor = Color(0xFF1A1A2A),
+                            focusedBorderColor = Color(0xFF4143D5),
+                            unfocusedBorderColor = Color(0xFFC7C5D4),
+                            focusedLabelColor = Color(0xFF4143D5),
+                            unfocusedLabelColor = Color(0xFF464555),
+                            cursorColor = Color(0xFF4143D5)
+                        ),
+                        shape = RoundedCornerShape(12.dp)
                     )
                     IconButton(onClick = {
                         val newList = components.toMutableList()
