@@ -31,6 +31,14 @@
           }
         },
         {
+          "client_id": "86002353781-vck02qdu32ank2hbfgm39acf39ob5mj7.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.apphotrohoctap",
+            "certificate_hash": "95818e2f4674387908313ff5e9d02877fe539a21"
+          }
+        },
+        {
           "client_id": "86002353781-ash0kiamcoqlaa3ng9icufa6cj1fl87k.apps.googleusercontent.com",
           "client_type": 3
         }
