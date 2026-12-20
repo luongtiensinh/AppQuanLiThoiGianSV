@@ -13,3 +13,9 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Release outputs, logs & temporary dumps
+*.apk
+*.aab
+*.log
+/project_dump*.txt
