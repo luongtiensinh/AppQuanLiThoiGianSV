@@ -3,6 +3,7 @@
 /local.properties
 /.kotlin/
 /.idea/
+/.artifacts/
 .DS_Store
 /build
 /captures
