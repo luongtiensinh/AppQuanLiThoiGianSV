@@ -16,3 +16,9 @@ local.properties
 *.aab
 *.log
 /project_dump*.txt
+
+# Personal thesis proposal & report documents
+/BaoCao_ChiTiet_HoanChinh.md
+/app/BM02_De cuong CT.txt
+/app/BM02_De_cuong_CT.txt
+/app/src/BM02_De cuong CT.docx
